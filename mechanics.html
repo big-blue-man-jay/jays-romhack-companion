@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en" data-tool="mechanics">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mechanics Guide — Jay's Romhack</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- jrh-ported -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/core.css">
+<style>:root{--surface2:var(--surface-2);--main:var(--accent);--highlight:var(--link);}</style>
+<script src="assets/site.js"></script>
+<style>
+  :root{}
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .romhack-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-shadow: 0 0 20px rgba(142,156,170,0.3);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  /* ── MENU BUTTON ── */
+  .menu-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .menu-btn:hover { border-color: var(--main); color: var(--main); }
+  .menu-icon { display: flex; flex-direction: column; gap: 3px; }
+  .menu-icon span { display: block; width: 14px; height: 1.5px; background: currentColor; border-radius: 1px; }
+
+  /* ── THEME TOGGLE ── */
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
+  .toggle-track {
+    width: 32px; height: 18px;
+    background: var(--border);
+    border-radius: 9px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .toggle-track.active { background: var(--main); }
+  .toggle-thumb {
+    width: 12px; height: 12px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .toggle-track.active .toggle-thumb { transform: translateX(14px); }
+  .theme-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); }
+
+  /* ── MENU OVERLAY ── */
+  .menu-overlay {
+    position: fixed;
+    top: 72px;
+    right: 32px;
+    width: 260px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    z-index: 200;
+    display: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .menu-overlay.open { display: block; animation: menuIn 0.15s ease; }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .menu-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin-bottom: 4px;
+    margin-top: 12px;
+  }
+  .menu-section-title:first-child { margin-top: 0; }
+  .menu-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .menu-link:hover { background: rgba(255,255,255,0.06); color: var(--main); }
+  .menu-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+  /* ── PAGE HERO ── */
+  .page-hero {
+    padding: 32px 32px 0;
+    max-width: 960px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .page-hero-inner {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: 1px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .page-intro {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 680px;
+    line-height: 1.7;
+  }
+
+  /* ── MECHANICS BODY ── */
+  .mechanics-body {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  /* ── CATEGORY ── */
+  .category {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+
+  .category-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .category-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── MECHANIC CARD ── */
+  .mechanic-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .mechanic-card:hover { border-color: var(--accent); }
+
+  .mechanic-card-inner {
+    padding: 18px 22px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .mechanic-visual {
+    width: 76px;
+    min-width: 76px;
+    height: 76px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mechanic-visual img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+
+  .mechanic-main { flex: 1; }
+
+  .mechanic-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mechanic-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--highlight);
+  }
+
+  .mechanic-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .mechanic-tag-battle  { border-color: rgba(174,184,194,0.3); color: var(--main); background: rgba(174,184,194,0.08); }
+  .mechanic-tag-prog    { border-color: rgba(200,210,219,0.3); color: var(--highlight); background: rgba(200,210,219,0.07); }
+  .mechanic-tag-catch   { border-color: rgba(142,156,170,0.3); color: var(--accent); background: rgba(142,156,170,0.07); }
+  .mechanic-tag-quality { border-color: rgba(174,184,194,0.25); color: var(--text-muted); background: rgba(174,184,194,0.05); }
+
+  .mechanic-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+
+  .mechanic-desc:last-child { margin-bottom: 0; }
+
+  .mechanic-list {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+  }
+
+  .mechanic-list li {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+
+  .mechanic-note {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    line-height: 1.6;
+    width: 100%;
+  }
+
+  .mechanic-note-label {
+    color: var(--accent);
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  /* ── LIGHT MODE ── */
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<header class="page-header">
+  <span class="romhack-title">Jay's Romhack</span>
+  <div class="header-right">
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <div class="toggle-track" id="toggleTrack"><div class="toggle-thumb"></div></div>
+      <span class="theme-label" id="themeLabel">Dark</span>
+    </div>
+    <div class="menu-btn" onclick="toggleMenu()">
+      <div class="menu-icon"><span></span><span></span><span></span></div>
+      Menu
+    </div>
+  </div>
+</header>
+
+<div class="menu-overlay" id="menuOverlay">
+  <div class="menu-section-title">Navigation</div>
+  <a href="index.html" class="menu-link">Home</a>
+  <a href="areas.html" class="menu-link">Area Sheets</a>
+  <a href="pokedex.html" class="menu-link">Pokedex</a>
+  <a href="trainers.html" class="menu-link">TrainerDex</a>
+  <a href="items.html" class="menu-link">ItemDex</a>
+  <a href="tracker.html" class="menu-link">Progression</a>
+  <a href="mechanics.html" class="menu-link">Mechanics</a>
+  <a href="calculator.html" class="menu-link">Battle Calculator</a>
+  <a href="tracker.html" class="menu-link">Nuzlocke Tracker</a>
+  <div class="menu-divider"></div>
+  <div class="menu-section-title">Jump To</div>
+  <a href="#cat-battle" class="menu-link" onclick="closeMenu()">Battle</a>
+  <a href="#cat-progression" class="menu-link" onclick="closeMenu()">Progression</a>
+  <a href="#cat-sidequests" class="menu-link" onclick="closeMenu()">Sidequests</a>
+  <a href="#cat-catching" class="menu-link" onclick="closeMenu()">Catching</a>
+  <a href="#cat-quality" class="menu-link" onclick="closeMenu()">Quality of Life</a>
+  <a href="#cat-misc" class="menu-link" onclick="closeMenu()">Miscellaneous</a>
+</div>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-title">Mechanics Guide</div>
+    <p class="page-intro">
+      This guide covers all custom mechanics, rule changes, and new features introduced in this romhack.
+      If something feels different from a standard HeartGold playthrough, you will find the explanation here.
+      This page is updated as new mechanics are added.
+    </p>
+  </div>
+</div>
+
+<div class="mechanics-body">
+
+  <!-- ── BATTLE ── -->
+  <div class="category" id="cat-battle">
+    <div class="category-header">
+      <span class="category-title">Battle</span>
+      <div class="category-line"></div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">No EVs</span>
+            <span class="mechanic-tag mechanic-tag-battle">Battle</span>
+          </div>
+          <p class="mechanic-desc">
+            Effort Values have been removed from the game entirely. Pokemon do not gain EVs from battles and
+            no EV-boosting items have any effect. All stat calculations are based purely on base stats,
+            IVs, nature, and level — keeping the playing field even between the player and trainers.
+          </p>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Note:</span>
+            Vitamins and wings still exist in the world but serve no mechanical purpose. They may be sold for money.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Level Cap</span>
+            <span class="mechanic-tag mechanic-tag-battle">Battle</span>
+            <span class="mechanic-tag mechanic-tag-prog">Progression</span>
+          </div>
+          <p class="mechanic-desc">
+            Your Pokemon can't level past the current level cap. The cap rises at fixed story points
+            (Lv 7 after you get your starter, then Lv 9, 10, 12 and 15 during chapter 1), a short message tells you
+            when, and the back of your Trainer Card always shows the current cap. See the
+            <a href="levelcaps.html">Level caps</a> table for every step.
+          </p>
+</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── PROGRESSION ── -->
+  <div class="category" id="cat-progression">
+    <div class="category-header">
+      <span class="category-title">Progression</span>
+      <div class="category-line"></div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-visual">
+          <img src="sprites/items/silver_coin.png" alt="Silver Coin">
+        </div>
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Silver Coin System</span>
+            <span class="mechanic-tag mechanic-tag-prog">Progression</span>
+          </div>
+          <p class="mechanic-desc">
+            Silver Coins are part of an informal tradition among dedicated trainers in Johto.
+            They are not rewards for victory — they are markers of personal resolve.
+            Each coin represents a personal goal, a self-imposed challenge, or a turning point
+            in a trainer's journey.
+          </p>
+          <p class="mechanic-desc">
+            A coin changes hands under two conditions: when a trainer is overcome by someone
+            whose resolve surpasses theirs, or when a trainer achieves the goal they were
+            chasing. In both cases, the coin moves forward because a chapter has ended.
+            The coin does not belong to the strongest trainer — it belongs to the one currently
+            closest to their purpose.
+          </p>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Pokémon Centers:</span>
+            Coins exchanged by the player are returned into circulation — given to new trainers
+            beginning their journeys and used to support future challengers. This keeps the
+            tradition alive without turning coins into relics or trophies.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Progressive Disadvantage</span>
+            <span class="mechanic-tag mechanic-tag-prog">Progression</span>
+            <span class="mechanic-tag mechanic-tag-battle">Battle</span>
+          </div>
+          <p class="mechanic-desc">
+            Gym leaders and rival battles scale in difficulty as the game progresses. Early fights
+            are straightforward, but later trainers will have more optimised teams, held items,
+            and stronger movesets — rewarding players who engage with the game's mechanics rather
+            than relying on overlevelling alone.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+
+  <!-- ── CATCHING ── -->
+  <div class="category" id="cat-catching">
+    <div class="category-header">
+      <span class="category-title">Catching</span>
+      <div class="category-line"></div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Apricorn Lures</span>
+            <span class="mechanic-tag mechanic-tag-catch">Catching</span>
+            <span class="mechanic-tag mechanic-tag-prog">Progression</span>
+          </div>
+          <p class="mechanic-desc">
+            Kurt in Azalea Town no longer makes Apricorn balls. Instead he mixes two Apricorns into a
+            Lure. Talk to him after he is back from the Slowpoke Well: his Apricorn screen opens twice,
+            once for the first Apricorn and once for the second. The amount you pick is the number of
+            lures you get (with two different amounts, the smaller one counts and the rest comes back).
+            Mixing is instant.
+          </p>
+          <p class="mechanic-desc">
+            Use a lure from the Bag or register it to Y. Its scent decides your <strong>next</strong> wild
+            encounter: there is a <strong>75%</strong> chance it is a Pokemon of the lure's type, otherwise
+            it is a normal roll. Inside that type the area's normal odds still apply, so rare Pokemon stay
+            rare. Lures work in grass and caves, while surfing and fishing, on headbutt trees, with Rock
+            Smash and with Sweet Scent.
+          </p>
+          <ul class="mechanic-list">
+            <li>Red + Red &rarr; Fire Lure</li>
+            <li>Blue + Blue &rarr; Water Lure</li>
+            <li>Yellow + Yellow &rarr; Electric Lure</li>
+            <li>Green + Green &rarr; Grass Lure</li>
+            <li>Pink + Pink &rarr; Fairy Lure</li>
+            <li>White + White &rarr; Normal Lure</li>
+            <li>Black + Black &rarr; Dark Lure</li>
+            <li>Blue + White &rarr; Ice Lure</li>
+            <li>Red + Blue &rarr; Poison Lure</li>
+            <li>Red + Black &rarr; Fighting Lure</li>
+            <li>Red + Pink &rarr; Psychic Lure</li>
+            <li>Red + Green &rarr; Ground Lure</li>
+            <li>Yellow + Black &rarr; Rock Lure</li>
+            <li>Green + Yellow &rarr; Bug Lure</li>
+            <li>Blue + Pink &rarr; Flying Lure</li>
+            <li>Blue + Black &rarr; Dragon Lure</li>
+            <li>Black + White &rarr; Ghost Lure</li>
+            <li>White + Yellow &rarr; Steel Lure</li>
+          </ul>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Note:</span>
+            If the area has no Pokemon of the lure's type, the lure stays active and is not used up. Only
+            one lure can be active: using a different one puts the old lure back into your Bag. A lure
+            also counts dual types, so a Flying Lure on Route 29 in the morning turns Pidgey from 55%
+            into about 89%. All other Apricorn pairs don't mix, and Kurt hands them back.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">All Starters Available</span>
+            <span class="mechanic-tag mechanic-tag-catch">Catching</span>
+          </div>
+          <p class="mechanic-desc">
+            All starter Pokemon from every generation can be found in the wild at various points
+            throughout the game. Check the area sheets for locations and encounter rates.
+            Starters are typically found at rare or ultra rare encounter rates.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── QUALITY OF LIFE ── -->
+  <div class="category" id="cat-quality">
+    <div class="category-header">
+      <span class="category-title">Quality of Life</span>
+      <div class="category-line"></div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Reusable Items</span>
+            <span class="mechanic-tag mechanic-tag-quality">Quality of Life</span>
+            <span class="mechanic-tag mechanic-tag-battle">Battle</span>
+          </div>
+          <p class="mechanic-desc">
+            Item economy is tuned around planning, not one-time losses. Berries, TMs, and HMs are all reusable,
+            so key tools stay available for future battles and routes instead of being burned after one use.
+          </p>
+          <p class="mechanic-desc">
+            Held items are treated as reusable equipment as well. If an item is consumed or triggered in battle,
+            it returns to your inventory after the fight so your core sets remain intact.
+          </p>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Rule summary:</span>
+            Berries, TMs, HMs, and held items are permanent resources in this hack.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Pokemon Center Puzzle Room</span>
+            <span class="mechanic-tag mechanic-tag-quality">Quality of Life</span>
+          </div>
+          <p class="mechanic-desc">
+            A special puzzle room is available in the Pokemon Center. Each puzzle gives you a
+            pre-set team and a scenario to solve — designed to teach battle mechanics through
+            hands-on challenges. Completing a puzzle for the first time awards coins redeemable
+            at the special shop. Puzzles can be replayed freely after clearing them.
+          </p>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Note:</span>
+            Coin rewards are one-time only. Replaying a puzzle after clearing it gives no additional coins.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+
+</div>
+
+<script>
+  const track = document.getElementById('toggleTrack');
+  const label = document.getElementById('themeLabel');
+  const menu  = document.getElementById('menuOverlay');
+
+  function toggleTheme() {
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    track.classList.toggle('active', isLight);
+    label.textContent = isLight ? 'Light' : 'Dark';
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  }
+
+  function toggleMenu() { menu.classList.toggle('open'); }
+  function closeMenu()  { menu.classList.remove('open'); }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.menu-btn') && !e.target.closest('.menu-overlay')) {
+      menu.classList.remove('open');
+    }
+  });
+
+  if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light');
+    track.classList.add('active');
+    label.textContent = 'Light';
+  }
+</script>
+</body>
+</html>

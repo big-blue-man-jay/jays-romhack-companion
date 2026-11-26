@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en" data-tool="story" data-blind-note="Blind mode: the story guide is hidden to avoid spoilers. Turn off Blind to read it.">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Story — Jay's Romhack</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- jrh-ported -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/core.css">
+<style>:root{--surface2:var(--surface-2);--main:var(--accent);--highlight:var(--link);}</style>
+<script src="assets/site.js"></script>
+<style>
+  :root{}
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .romhack-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-shadow: 0 0 20px rgba(142,156,170,0.3);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  /* ── MENU BUTTON ── */
+  .menu-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .menu-btn:hover { border-color: var(--main); color: var(--main); }
+  .menu-icon { display: flex; flex-direction: column; gap: 3px; }
+  .menu-icon span { display: block; width: 14px; height: 1.5px; background: currentColor; border-radius: 1px; }
+
+  /* ── THEME TOGGLE ── */
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
+  .toggle-track {
+    width: 32px; height: 18px;
+    background: var(--border);
+    border-radius: 9px;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .toggle-track.active { background: var(--main); }
+  .toggle-thumb {
+    width: 12px; height: 12px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .toggle-track.active .toggle-thumb { transform: translateX(14px); }
+  .theme-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); }
+
+  /* ── MENU OVERLAY ── */
+  .menu-overlay {
+    position: fixed;
+    top: 72px;
+    right: 32px;
+    width: 260px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    z-index: 200;
+    display: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .menu-overlay.open { display: block; animation: menuIn 0.15s ease; }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .menu-section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin-bottom: 4px;
+    margin-top: 12px;
+  }
+  .menu-section-title:first-child { margin-top: 0; }
+  .menu-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .menu-link:hover { background: rgba(255,255,255,0.06); color: var(--main); }
+  .menu-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+  /* ── PAGE HERO ── */
+  .page-hero {
+    padding: 32px 32px 0;
+    max-width: 960px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .page-hero-inner {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: 1px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .page-intro {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 680px;
+    line-height: 1.7;
+  }
+
+  /* ── MECHANICS BODY ── */
+  .mechanics-body {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  /* ── CATEGORY ── */
+  .category {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+
+  .category-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .category-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── MECHANIC CARD ── */
+  .mechanic-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .mechanic-card:hover { border-color: var(--accent); }
+
+  .mechanic-card-inner {
+    padding: 18px 22px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .mechanic-visual {
+    width: 76px;
+    min-width: 76px;
+    height: 76px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mechanic-visual img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+
+  .mechanic-main { flex: 1; }
+
+  .mechanic-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mechanic-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--highlight);
+  }
+
+  .mechanic-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .mechanic-tag-battle  { border-color: rgba(174,184,194,0.3); color: var(--main); background: rgba(174,184,194,0.08); }
+  .mechanic-tag-prog    { border-color: rgba(200,210,219,0.3); color: var(--highlight); background: rgba(200,210,219,0.07); }
+  .mechanic-tag-catch   { border-color: rgba(142,156,170,0.3); color: var(--accent); background: rgba(142,156,170,0.07); }
+  .mechanic-tag-quality { border-color: rgba(174,184,194,0.25); color: var(--text-muted); background: rgba(174,184,194,0.05); }
+
+  .mechanic-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+
+  .mechanic-desc:last-child { margin-bottom: 0; }
+
+  .mechanic-list {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+  }
+
+  .mechanic-list li {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+  }
+
+  .mechanic-note {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    line-height: 1.6;
+    width: 100%;
+  }
+
+  .mechanic-note-label {
+    color: var(--accent);
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  /* ── LIGHT MODE ── */
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<header class="page-header">
+  <span class="romhack-title">Jay's Romhack</span>
+  <div class="header-right">
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <div class="toggle-track" id="toggleTrack"><div class="toggle-thumb"></div></div>
+      <span class="theme-label" id="themeLabel">Dark</span>
+    </div>
+    <div class="menu-btn" onclick="toggleMenu()">
+      <div class="menu-icon"><span></span><span></span><span></span></div>
+      Menu
+    </div>
+  </div>
+</header>
+
+<div class="menu-overlay" id="menuOverlay">
+  <div class="menu-section-title">Navigation</div>
+  <a href="index.html" class="menu-link">Home</a>
+  <a href="areas.html" class="menu-link">Area Sheets</a>
+  <a href="pokedex.html" class="menu-link">Pokedex</a>
+  <a href="trainers.html" class="menu-link">TrainerDex</a>
+  <a href="items.html" class="menu-link">ItemDex</a>
+  <a href="tracker.html" class="menu-link">Progression</a>
+  <a href="mechanics.html" class="menu-link">Mechanics</a>
+  <a href="calculator.html" class="menu-link">Battle Calculator</a>
+  <a href="tracker.html" class="menu-link">Nuzlocke Tracker</a>
+  <div class="menu-divider"></div>
+  <div class="menu-section-title">Jump To</div>
+  <a href="#cat-battle" class="menu-link" onclick="closeMenu()">Battle</a>
+  <a href="#cat-progression" class="menu-link" onclick="closeMenu()">Progression</a>
+  <a href="#cat-sidequests" class="menu-link" onclick="closeMenu()">Sidequests</a>
+  <a href="#cat-catching" class="menu-link" onclick="closeMenu()">Catching</a>
+  <a href="#cat-quality" class="menu-link" onclick="closeMenu()">Quality of Life</a>
+  <a href="#cat-misc" class="menu-link" onclick="closeMenu()">Miscellaneous</a>
+</div>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-title">Story Guide</div>
+    <p class="page-intro">
+      Questlines, legendary encounters and story arcs added in this romhack. Contains spoilers: hidden in blind mode.
+    </p>
+  </div>
+</div>
+
+<div class="mechanics-body" data-spoiler>
+  <div class="category" id="cat-story">
+    <div class="category-header">
+      <span class="category-title">Story and questlines</span>
+      <div class="category-line"></div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Legendary and Mythical Distribution</span>
+            <span class="mechanic-tag mechanic-tag-catch">Catching</span>
+            <span class="mechanic-tag mechanic-tag-prog">Progression</span>
+          </div>
+          <p class="mechanic-desc">
+            Legendary and Mythical encounters are distributed across three encounter formats so each one has a clear role in progression and routing.
+          </p>
+          <ul class="mechanic-list">
+            <li><strong>Statics:</strong> fixed map encounters tied to a specific location and trigger state.</li>
+            <li><strong>Roamers:</strong> moving encounters that rotate between routes/maps and must be tracked down.</li>
+            <li><strong>Quests:</strong> multi-step sidequest chains that end in a special encounter or reward battle.</li>
+          </ul>
+          <p class="mechanic-desc">
+            <strong>Roamer unlock:</strong> Roamers are enabled after defeating all 8 Johto Gyms.
+          </p>
+          <ul class="mechanic-list">
+            <li><strong>Legendary Birds:</strong> Articuno / Zapdos / Moltres</li>
+            <li><strong>Legendary Beasts:</strong> Raikou / Entei / Suicune</li>
+            <li><strong>Lake Guardians:</strong> Uxie / Mesprit / Azelf</li>
+            <li><strong>Swords of Justice:</strong> Cobalion / Terrakion / Virizion</li>
+            <li><strong>Forces of Nature:</strong> Tornadus / Thundurus / Landorus / Eternamours</li>
+          </ul>
+          <p class="mechanic-desc">
+            <strong>Dedicated quest chains:</strong> some groups are handled as full sidequest arcs instead of roaming encounters.
+          </p>
+          <ul class="mechanic-list">
+            <li><strong>Ultra Beast sidequest:</strong> all Ultra Beasts (Nihilego, Buzzwole, Pheromosa, Xurkitree, Celesteela, Kartana, Guzzlord, Poipole, Naganadel, Stakataka, Blacephalon). Unlocks after Kanto Gym 3.</li>
+            <li><strong>Regi sidequest:</strong> all Regis (Regirock, Regice, Registeel, Regigigas, Regieleki, Regidrago). Unlocks after Johto Gym 6.</li>
+            <li><strong>Weather Trio quest:</strong> Groudon at Mt. Mortar, Kyogre at Whirl Islands (deeper chamber below/behind Lugia's area), and Rayquaza at Mt. Silver summit (highest peak chamber).</li>
+            <li><strong>Eon Twins acquisition:</strong> Latias / Latios are received as Steven's gift (ORAS-style).</li>
+            <li><strong>Creation Trio Rift questline:</strong> Dialga requires 3 rifts before its encounter, Palkia requires 3 rifts before its encounter, Giratina requires 1 final rift before its encounter, and once Dialga + Palkia + Giratina are all in the player's party, Arceus unlocks at a separate location.</li>
+            <li><strong>Tao Trio questline:</strong> Burned Tower for an N encounter + battle (with Reshiram on his team), Seafoam Islands for Kyurem (deep chamber), then Zekrom later at one chosen location: Goldenrod Radio Tower (modern power/ideals vibe), Dragon's Den (dragon shrine vibe), or a custom Ideals Shrine map.</li>
+            <li><strong>Flower Festival questline:</strong> National Park sidequest chain: catch multiple Flabebe colors for the Festival Catalog, deliver Scatterbug data for the Vivillon exhibit, enter a Festival Ball-only bug contest where the smallest catch wins a joke reward, then trigger a static Xerneas encounter at the shrine after the contest. Contest entry rule: player may enter with only 2 Pokemon in party.</li>
+          </ul>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Rule:</span>
+            Each Legendary/Mythical should be assigned to exactly one of these categories for clean documentation.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Yveltal Questline: Lavender Mourning Rite</span>
+            <span class="mechanic-tag mechanic-tag-catch">Catching</span>
+            <span class="mechanic-tag mechanic-tag-prog">Progression</span>
+          </div>
+          <p class="mechanic-desc">
+            A four-step Lavender sidequest themed around mourning rituals, silence, and respect for the life/death cycle before a static Yveltal encounter.
+          </p>
+          <ul class="mechanic-list">
+            <li><strong>Step 1 - Prepare the Rite:</strong> show 1 Ghost-type, 1 Normal-type, and 1 Dark-type (or Psychic-type). Reward: Rite Balls x10 (or Dusk Balls) and rite unlock.</li>
+            <li><strong>Step 2 - Quiet Contest (Cry Volume):</strong> limited-time, limited-ball event where only Pokemon caught in Rite Balls count. Each catch has a Quietness score (1-5), and highest quietness wins. Entry rule: player may enter with only 2 Pokemon in party.</li>
+            <li><strong>Step 3 - Three Candles, Three Battles:</strong> candle battles represent Grief (Ghost-focused), Fear (Dark-focused), and Acceptance (mixed / bulky / status).</li>
+            <li><strong>Step 4 - Yveltal Appears:</strong> after the third candle battle, Yveltal appears at the ritual site as a static encounter.</li>
+          </ul>
+          <p class="mechanic-desc">
+            <strong>Contest reward options:</strong> Mourner's Ribbon (cosmetic), Silencer Charm (temporary lower wild encounter rate at night), or Dusty Bell (flavor key item).
+          </p>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Rule:</span>
+            Quiet Contest results do not change Yveltal availability or stats. The contest reward is flavor/side reward only.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Alola Questline: Star Child, Guardians, and Ultra Beasts</span>
+            <span class="mechanic-tag mechanic-tag-catch">Catching</span>
+            <span class="mechanic-tag mechanic-tag-prog">Progression</span>
+          </div>
+          <p class="mechanic-desc">
+            A long-form arc where the player carries a Cosmog Egg, clears four Guardian setpieces with Tapu allies, then unlocks full Ultra Beast capture content.
+          </p>
+          <ul class="mechanic-list">
+            <li><strong>Step 1 - Scientist Gift:</strong> the Cosmog Egg is recovered after falling from the sky, then entrusted to the player by a scientist together with the Anomaly Scanner key item. Guardian/UB setpieces only trigger while the egg line is in party.</li>
+            <li><strong>Step 2 - Guardian Setpieces:</strong> Viridian Forest, Power Plant, Tohjo Falls, and Saffron City each run as Player + Tapu vs 2 Ultra Beasts. UBs retreat after battle and are not catchable in this phase.</li>
+            <li><strong>Step 3 - Tapu Rewards:</strong> each setpiece grants one Tapu as a gift Pokemon (Tapus are not catch battles).</li>
+            <li><strong>Step 4 - Egg Progression:</strong> after obtaining 2 Tapus, the Cosmog Egg hatches into Cosmog. After obtaining all 4 Tapus, Cosmog evolves into Cosmoem.</li>
+            <li><strong>Step 5 - UB Capture Unlock:</strong> after all 4 Tapu flags are set, scientist upgrades the scanner into Wormhole Stabilizer (or equivalent Solgaleo/Lunala gate), and Ultra Beasts become catchable through controlled quest encounters.</li>
+            <li><strong>Step 6 - UB Finale:</strong> Necrozma is the final encounter of the Ultra Beast quest chain.</li>
+          </ul>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Rule:</span>
+            Before stabilization, UB setpieces are story encounters only. Catch access starts only after the full Tapu milestone.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Johto Resonance Arc: Rusted Relics and Eternatus</span>
+            <span class="mechanic-tag mechanic-tag-catch">Catching</span>
+            <span class="mechanic-tag mechanic-tag-prog">Progression</span>
+          </div>
+          <p class="mechanic-desc">
+            A Johto-centered crisis arc where old tower traditions and modern infrastructure both react to the same growing anomaly.
+          </p>
+          <ul class="mechanic-list">
+            <li><strong>Act 1 - The Towers React:</strong> revisiting Ecruteak triggers a Burned Tower pulse and a single autonomous Bell Tower bell ring. Objective is to consult both an elder/monk and a Goldenrod Radio Tower engineer.</li>
+            <li><strong>Act 2 - Two Relics, Two Traditions:</strong> Rusted Sword is sealed in Bell Tower behind a short worthiness gauntlet, and Rusted Shield is sealed in Burned Tower behind a charred-switch/brazier puzzle.</li>
+            <li><strong>Act 3 - The Heroes Answer:</strong> Sword at Bell Tower courtyard triggers Zacian (static/catchable), and Shield in Burned Tower deep chamber triggers Zamazenta (static/catchable), framed as foreign guardians answering Johto's sacred call.</li>
+            <li><strong>Act 4 - Hidden Core:</strong> the anomaly source is below Goldenrod Radio Tower (sealed sublevel / basement chamber) with emergency lockdown progression, corrupted signal rooms, 2-3 battles, and a final Eternatus encounter.</li>
+          </ul>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Story tone:</span>
+            Bell Tower carries the holy protector motif, Burned Tower carries disaster-defense ruins, and Goldenrod represents modern amplification where the foreign core finally surfaces.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mechanic-card">
+      <div class="mechanic-card-inner">
+        <div class="mechanic-main">
+          <div class="mechanic-name-row">
+            <span class="mechanic-name">Ogerpon Questline: The Masked Cave</span>
+            <span class="mechanic-tag mechanic-tag-catch">Catching</span>
+            <span class="mechanic-tag mechanic-tag-prog">Progression</span>
+          </div>
+          <p class="mechanic-desc">
+            A mask-gated cave quest that culminates in a multi-phase Ogerpon boss sequence before the catch resolution.
+          </p>
+          <ul class="mechanic-list">
+            <li><strong>Step 1 - Sealed Cave:</strong> cave door checks inventory for three masks. If one or more are missing, access is denied with a missing-mask message. Optional visual: each engraving glows if its mask is already owned.</li>
+            <li><strong>Step 2 - Loyal Three Rewards:</strong> each mask is obtained after a Loyal Three boss (or mini-quest + boss): Okidogi -> Mask A, Munkidori -> Mask B, Fezandipiti -> Mask C.</li>
+            <li><strong>Step 3 - Four-Stage Ogerpon Battle:</strong> scripted gauntlet of Base form, then Mask 1 revive, Mask 2 revive, and Mask 3 revive. Recommended flow includes forced heal windows between phases for pacing control.</li>
+            <li><strong>Step 4 - Catch Resolution:</strong> after phase 4, either run a dedicated catch battle as phase 5 or transition directly into a catch state from the final phase.</li>
+            <li><strong>Step 5 - Post-Fight State:</strong> cave calms, and mask items become recognized for future form-change use (or remain as story relics if locked).</li>
+          </ul>
+          <div class="mechanic-note">
+            <span class="mechanic-note-label">Balance note:</span>
+            Difficulty can be tuned per phase by changing moveset role/ability profile and by deciding whether phase breaks restore the player's team.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const track = document.getElementById('toggleTrack');
+  const label = document.getElementById('themeLabel');
+  const menu  = document.getElementById('menuOverlay');
+
+  function toggleTheme() {
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    track.classList.toggle('active', isLight);
+    label.textContent = isLight ? 'Light' : 'Dark';
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  }
+
+  function toggleMenu() { menu.classList.toggle('open'); }
+  function closeMenu()  { menu.classList.remove('open'); }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.menu-btn') && !e.target.closest('.menu-overlay')) {
+      menu.classList.remove('open');
+    }
+  });
+
+  if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light');
+    track.classList.add('active');
+    label.textContent = 'Light';
+  }
+</script>
+</body>
+</html>

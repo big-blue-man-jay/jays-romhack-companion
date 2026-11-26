@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-tool="items">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Items</title>
+<meta name="description" content="New items in Jay's Romhack and where to find items.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<script src="data/items.js"></script>
+<style>
+  .new-items { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .new-items .card h3 { margin: 0 0 4px; }
+  .recipe-grid { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin-top: 8px; }
+  .recipe { background: var(--surface-2); border-radius: 10px; padding: 6px 10px; font-size: 0.9rem; }
+  .recipe strong { display: block; }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="page">
+  <h1>Items</h1>
+  <p class="muted" style="max-width: 760px;">The items this hack adds, and where to find items in the world.</p>
+
+  <section class="section" style="margin-top: 12px;">
+    <div class="section-head"><h2>New items</h2></div>
+    <div class="new-items">
+      <div class="card"><h3>Golden Repel</h3><span class="badge badge-soft">Key item</span>
+        <p style="margin: 8px 0 0;">Toggles all wild encounters on or off. Can be registered to Y.</p></div>
+      <div class="card"><h3>Golden Candy</h3><span class="badge badge-soft">Reusable</span>
+        <p style="margin: 8px 0 0;">A Rare Candy that is never used up.</p></div>
+      <div class="card"><h3>Apricorn Lures</h3><span class="badge badge-soft">18 lures</span>
+        <p style="margin: 8px 0 0;">Kurt in Azalea Town mixes two Apricorns into a lure. Your next wild encounter has a 75% chance
+          to be the lure's type. See <a href="mechanics.html">Mechanics</a>.</p></div>
+    </div>
+    <div class="card" style="margin-top: 12px;">
+      <div class="card-title"><i class="ti ti-flask" aria-hidden="true"></i>Lure recipes</div>
+      <div class="recipe-grid" id="recipes"></div>
+      <p class="muted" style="margin: 10px 0 0; font-size: 0.9rem;">Any other pair doesn't mix; Kurt gives the Apricorns back.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Where to find items</h2><span class="muted" id="count"></span></div>
+    <p class="notice" data-blind-only>Blind mode is on: item locations are hidden.</p>
+    <div data-spoiler>
+      <input class="input" id="q" type="search" placeholder="Search an item or area" aria-label="Search items" style="margin-bottom: 12px;">
+      <div class="card table-wrap"><table class="table">
+        <thead><tr><th>Item</th><th>Area</th><th>How</th><th>Needs</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="muted" style="font-size: 0.9rem;">Collected from the area sheets; areas without an item list yet are missing here.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">Jay's Romhack · fan project built on hg-engine</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var J = window.JRH;
+    var RECIPES = [['Red + Red', 'Fire'], ['Blue + Blue', 'Water'], ['Yellow + Yellow', 'Electric'], ['Green + Green', 'Grass'],
+      ['Pink + Pink', 'Fairy'], ['White + White', 'Normal'], ['Black + Black', 'Dark'], ['Blue + White', 'Ice'],
+      ['Red + Blue', 'Poison'], ['Red + Black', 'Fighting'], ['Red + Pink', 'Psychic'], ['Red + Green', 'Ground'],
+      ['Yellow + Black', 'Rock'], ['Green + Yellow', 'Bug'], ['Blue + Pink', 'Flying'], ['Blue + Black', 'Dragon'],
+      ['Black + White', 'Ghost'], ['White + Yellow', 'Steel']];
+    document.getElementById('recipes').innerHTML = RECIPES.map(function (r) {
+      return '<div class="recipe"><strong>' + r[1] + ' Lure</strong>' + r[0] + '</div>';
+    }).join('');
+
+    if (J.isBlind()) return;
+    var rows = [];
+    (window.JRH_ITEMS || []).forEach(function (it) {
+      it.where.forEach(function (w) { rows.push({ name: it.name, area: w.area, page: w.page, how: w.how, req: w.req }); });
+    });
+    function render(q) {
+      var list = rows.filter(function (r) { return !q || (r.name + ' ' + r.area).toLowerCase().indexOf(q) >= 0; });
+      document.getElementById('count').textContent = list.length + ' locations';
+      document.getElementById('rows').innerHTML = list.map(function (r) {
+        return '<tr><td><strong>' + J.esc(r.name) + '</strong></td><td><a href="' + J.esc(r.page) + '">' + J.esc(r.area) + '</a></td>' +
+          '<td>' + J.esc(r.how) + '</td><td>' + J.esc(r.req) + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" class="empty">Nothing found.</td></tr>';
+    }
+    document.getElementById('q').addEventListener('input', function (e) { render(e.target.value.trim().toLowerCase()); });
+    render('');
+  });
+</script>
+</body>
+</html>

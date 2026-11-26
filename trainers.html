@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-tool="trainers">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trainers</title>
+<meta name="description" content="Every trainer team in Jay's Romhack, straight from the game data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/core.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<script src="data/trainers.js"></script>
+<style>
+  .trainer-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  .trainer-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .trainer-name { font-weight: 800; font-size: 1.05rem; }
+  .mons { display: grid; gap: 6px; }
+  .mon { display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; background: var(--surface-2); }
+  .mon img { width: 40px; height: 40px; image-rendering: pixelated; }
+  .mon-name { font-weight: 800; }
+  .mon-meta { font-size: 0.85rem; color: var(--text-muted); }
+  .count { color: var(--text-muted); font-size: 0.9rem; margin: 6px 0 12px; }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="page">
+  <h1>Trainers</h1>
+  <p class="muted" style="max-width: 760px;">Every trainer team, read straight from the game data. Search by trainer, class or Pokémon.</p>
+  <p class="notice" data-blind-only>Blind mode is on: enemy teams are hidden. Turn off Blind in the header to see them.</p>
+
+  <div data-spoiler>
+    <input class="input" id="q" type="search" placeholder="Search, e.g. Falkner, Bug Catcher or Gyarados" aria-label="Search trainers">
+    <div class="count" id="count"></div>
+    <div class="trainer-list" id="list"></div>
+    <div style="text-align: center; margin-top: 16px;"><button class="btn" id="more" type="button">Show more</button></div>
+  </div>
+</main>
+
+<footer class="site-footer">Jay's Romhack · fan project built on hg-engine</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var J = window.JRH;
+    if (J.isBlind()) return;
+    var all = window.JRH_TRAINERS || [], shown = 60, q = '';
+    function slug(name) { return name.toLowerCase().replace(/[♀]/g, 'f').replace(/[♂]/g, 'm').replace(/[^a-z0-9-]/g, ''); }
+    function match(t) {
+      if (!q) return true;
+      var hay = (t.name + ' ' + t.class + ' ' + t.party.map(function (m) { return m.species; }).join(' ')).toLowerCase();
+      return q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+    }
+    function card(t) {
+      return '<div class="card"><div class="trainer-head"><span class="trainer-name">' + J.esc(t.name) + '</span>' +
+        '<span class="badge badge-soft">' + J.esc(t.class) + '</span>' + (t.double ? '<span class="badge badge-red">Double</span>' : '') +
+        '<span class="muted" style="margin-left:auto;font-size:0.8rem">#' + t.id + '</span></div>' +
+        (t.note ? '<p class="muted" style="margin:0 0 8px;font-size:0.85rem">' + J.esc(t.note) + '</p>' : '') +
+        '<div class="mons">' + t.party.map(function (m) {
+          var meta = ['Lv ' + m.level];
+          if (m.item) meta.push(m.item);
+          if (m.moves) meta.push(m.moves.join(', '));
+          return '<div class="mon"><img loading="lazy" alt="" src="https://play.pokemonshowdown.com/sprites/gen5/' + slug(m.species) + '.png" onerror="this.style.visibility=\'hidden\'">' +
+            '<div><div class="mon-name">' + J.esc(m.species) + '</div><div class="mon-meta">' + J.esc(meta.join(' · ')) + '</div></div></div>';
+        }).join('') + '</div></div>';
+    }
+    function render() {
+      var rows = all.filter(match);
+      document.getElementById('count').textContent = rows.length + ' trainers';
+      document.getElementById('list').innerHTML = rows.slice(0, shown).map(card).join('');
+      document.getElementById('more').hidden = rows.length <= shown;
+    }
+    document.getElementById('q').addEventListener('input', function (e) { q = e.target.value.trim().toLowerCase(); shown = 60; render(); });
+    document.getElementById('more').addEventListener('click', function () { shown += 60; render(); });
+    render();
+  });
+</script>
+</body>
+</html>

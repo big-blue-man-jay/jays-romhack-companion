@@ -1,0 +1,119 @@
+/* Jay's Romhack companion: core styles (every page, also the ported old tools).
+   Themes: Ho-Oh (warm) and Lugia (cool), each light and dark.
+   site.js sets data-theme / data-mode / data-view / data-blind on <html>. */
+
+:root,
+:root[data-theme="hooh"][data-mode="light"] {
+  --bg: #FBF4E2;
+  --surface: #FFFBF1;
+  --surface-2: #F1E0B4;
+  --border: #E6CF95;
+  --border-strong: #C9A75A;
+  --text: #3B2A14;
+  --text-muted: #7A6243;
+  --accent: #C9922A;
+  --accent-ink: #2A1E05;
+  --accent-2: #B3322A;
+  --accent-2-ink: #FBF4E2;
+  --ok: #3E8F5A;
+  --link: #8A5E12;
+}
+:root[data-theme="hooh"][data-mode="dark"] {
+  --bg: #1B0F0B;
+  --surface: #24130E;
+  --surface-2: #3A2018;
+  --border: #4A2C20;
+  --border-strong: #7A4A2A;
+  --text: #F6E7C8;
+  --text-muted: #C2A783;
+  --accent: #E0A93B;
+  --accent-ink: #2A1A05;
+  --accent-2: #D2493A;
+  --accent-2-ink: #FFF3E6;
+  --ok: #5FB57E;
+  --link: #F0C566;
+}
+:root[data-theme="lugia"][data-mode="light"] {
+  --bg: #F2F5F9;
+  --surface: #FFFFFF;
+  --surface-2: #DCE3EC;
+  --border: #C9D3DF;
+  --border-strong: #8C9AAE;
+  --text: #1B2A44;
+  --text-muted: #55657E;
+  --accent: #2D4E86;
+  --accent-ink: #F2F5F9;
+  --accent-2: #3F8FA8;
+  --accent-2-ink: #F2F5F9;
+  --ok: #2F8A62;
+  --link: #2D4E86;
+}
+:root[data-theme="lugia"][data-mode="dark"] {
+  --bg: #0A1120;
+  --surface: #0E1626;
+  --surface-2: #1A2740;
+  --border: #24344F;
+  --border-strong: #3C5275;
+  --text: #E4EAF2;
+  --text-muted: #9DABC0;
+  --accent: #B8C4D4;
+  --accent-ink: #0E1626;
+  --accent-2: #4FB3C9;
+  --accent-2-ink: #06202A;
+  --ok: #5CC08E;
+  --link: #8FB2F0;
+}
+/* Before site.js runs: follow the system (Ho-Oh) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    --bg: #1B0F0B; --surface: #24130E; --surface-2: #3A2018; --border: #4A2C20;
+    --border-strong: #7A4A2A; --text: #F6E7C8; --text-muted: #C2A783; --accent: #E0A93B;
+    --accent-ink: #2A1A05; --accent-2: #D2493A; --accent-2-ink: #FFF3E6; --ok: #5FB57E; --link: #F0C566;
+  }
+}
+
+
+/* ---------- site header + companion bar (jrh- prefix: safe next to old page CSS) ---------- */
+.jrh-header, .jrh-bar {
+  position: sticky; top: 0; z-index: 1000;
+  background: var(--surface); border-bottom: 2px solid var(--accent);
+  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; line-height: 1.4;
+  color: var(--text);
+}
+.jrh-header-inner { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.jrh-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; }
+.jrh-brand-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 3px var(--surface-2); }
+.jrh-nav { display: flex; gap: 2px; flex-wrap: wrap; flex: 1; }
+.jrh-nav a { color: var(--text-muted); text-decoration: none; font-weight: 700; font-size: 0.9rem; padding: 6px 9px; border-radius: 8px; }
+.jrh-nav a:hover, .jrh-nav a[aria-current="page"] { color: var(--text); background: var(--surface-2); }
+.jrh-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.jrh-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; }
+.jrh-current { font-weight: 800; margin-right: 4px; display: flex; align-items: center; gap: 6px; }
+.jrh-recent { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+.jrh-recent-label { color: var(--text-muted); font-size: 0.8rem; align-self: center; }
+.jrh-header .jrh-btn, .jrh-bar .jrh-btn {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0;
+  font: inherit; font-weight: 700; font-size: 0.9rem; line-height: 1.2;
+  padding: 7px 12px; border-radius: 10px; cursor: pointer; text-decoration: none;
+  background: var(--surface); color: var(--text); border: 1.5px solid var(--border-strong); box-shadow: none;
+}
+.jrh-header .jrh-btn:hover, .jrh-bar .jrh-btn:hover { background: var(--surface-2); }
+.jrh-header .jrh-btn-primary, .jrh-bar .jrh-btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.jrh-header .jrh-btn-red, .jrh-bar .jrh-btn-red { background: var(--accent-2); color: var(--accent-2-ink); border-color: var(--accent-2); }
+.jrh-header .jrh-btn[aria-pressed="true"], .jrh-bar .jrh-btn[aria-pressed="true"] { background: var(--accent-2); color: var(--accent-2-ink); border-color: var(--accent-2); }
+.jrh-header .jrh-btn-icon, .jrh-bar .jrh-btn-icon { padding: 7px 9px; }
+.jrh-header select.jrh-btn, .jrh-bar select.jrh-btn { appearance: none; -webkit-appearance: none; }
+.jrh-header .jrh-btn:focus-visible, .jrh-bar .jrh-btn:focus-visible, .jrh-nav a:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+@media (max-width: 640px) { .jrh-nav { order: 3; flex-basis: 100%; } }
+
+/* old site header / menu on ported pages: hidden, the shared header replaces it */
+.page-header, .menu-overlay { display: none !important; }
+
+/* ---------- blind mode ---------- */
+html[data-blind="1"] [data-spoiler] { display: none !important; }
+html:not([data-blind="1"]) [data-blind-only] { display: none !important; }
+.jrh-blind-note {
+  max-width: 1200px; margin: 12px auto 0; padding: 10px 14px;
+  border-left: 4px solid var(--accent-2); background: var(--surface-2); color: var(--text);
+  font-family: 'Nunito', system-ui, sans-serif; font-size: 0.92rem;
+}
