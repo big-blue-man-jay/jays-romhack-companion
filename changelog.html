@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-tool="changelog">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog</title>
+<meta name="description" content="Every change in Jay's Romhack, filterable by category and version.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<script src="data/changelog.js"></script>
+<style>
+  .filters { display: grid; gap: 10px; margin: 16px 0; }
+  .entry { display: grid; grid-template-columns: 120px 1fr; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .entry:last-child { border-bottom: 0; }
+  .entry-cat { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding-top: 3px; }
+  .entry-target { font-weight: 800; }
+  @media (max-width: 600px) { .entry { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="page">
+  <h1>Changelog</h1>
+  <p class="muted" style="max-width: 760px;">Every change compared to HeartGold. Filter by category or version, or search for a
+    Pokémon, move or item.</p>
+  <p class="notice" data-blind-only>Blind mode: encounter, trainer and story changes are hidden.</p>
+
+  <div class="filters">
+    <input class="input" id="q" type="search" placeholder="Search, e.g. Cubone or Lure" aria-label="Search the changelog">
+    <div class="chips" id="cats" aria-label="Category"></div>
+    <div class="chips" id="versions" aria-label="Version"></div>
+  </div>
+
+  <div class="card" id="list"></div>
+</main>
+
+<footer class="site-footer">Jay's Romhack · fan project built on hg-engine</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var J = window.JRH;
+    var LABELS = { mechanics: 'Mechanics', items: 'Items', evolutions: 'Evolutions', stats: 'Stats', moves: 'Moves',
+      abilities: 'Abilities', encounters: 'Encounters', trainers: 'Trainers', story: 'Story', qol: 'Quality of life' };
+    var SPOILER_CATS = { encounters: 1, trainers: 1, story: 1 };
+    var all = (window.JRH_CHANGELOG || []).filter(function (c) {
+      return !(J.isBlind() && (c.spoiler || SPOILER_CATS[c.category]));
+    });
+    var state = { q: '', cat: 'all', version: 'all' };
+
+    function chips(el, values, key, labelOf) {
+      el.innerHTML = ['all'].concat(values).map(function (v) {
+        return '<button class="chip" type="button" data-v="' + J.esc(v) + '" aria-pressed="' + (state[key] === v) + '">' +
+          J.esc(v === 'all' ? (key === 'cat' ? 'All categories' : 'All versions') : labelOf(v)) + '</button>';
+      }).join('');
+      el.onclick = function (e) {
+        var b = e.target.closest('.chip'); if (!b) return;
+        state[key] = b.getAttribute('data-v');
+        chips(el, values, key, labelOf); render();
+      };
+    }
+    function uniq(list) { return list.filter(function (v, i) { return list.indexOf(v) === i; }); }
+
+    var cats = Object.keys(LABELS).filter(function (k) { return all.some(function (c) { return c.category === k; }); });
+    chips(document.getElementById('cats'), cats, 'cat', function (v) { return LABELS[v] || v; });
+    chips(document.getElementById('versions'), uniq(all.map(function (c) { return c.version; })), 'version', function (v) { return v; });
+
+    function render() {
+      var q = state.q.toLowerCase();
+      var rows = all.filter(function (c) {
+        return (state.cat === 'all' || c.category === state.cat) &&
+          (state.version === 'all' || c.version === state.version) &&
+          (!q || (c.target + ' ' + c.text).toLowerCase().indexOf(q) >= 0);
+      });
+      document.getElementById('list').innerHTML = rows.length ? rows.map(function (c) {
+        return '<div class="entry"><div class="entry-cat">' + J.esc(LABELS[c.category] || c.category) + '<br>' + J.esc(c.version) + '</div>' +
+          '<div><div class="entry-target">' + J.esc(c.target) + '</div><div>' + J.esc(c.text) + '</div></div></div>';
+      }).join('') : '<p class="empty">No changes match.</p>';
+    }
+    document.getElementById('q').addEventListener('input', function (e) { state.q = e.target.value; render(); });
+    render();
+  });
+</script>
+</body>
+</html>

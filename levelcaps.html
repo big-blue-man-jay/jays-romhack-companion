@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-tool="levelcaps">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level caps</title>
+<meta name="description" content="Every level cap in Jay's Romhack and when it rises.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<script src="data/levelcaps.js"></script>
+<style>
+  .cap { font-size: 1.4rem; font-weight: 800; color: var(--accent-2); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="page">
+  <h1>Level caps</h1>
+  <p class="muted" style="max-width: 760px;">Your Pokémon can't level past the current cap. It rises at fixed story points, a short
+    message tells you when, and the back of your Trainer Card always shows the current cap.</p>
+  <p class="notice" data-blind-only>Blind mode: only the caps up to your current chapter are shown.</p>
+
+  <div class="card table-wrap" style="margin-top: 16px;">
+    <table class="table">
+      <thead><tr><th>Cap</th><th>Chapter</th><th>Where</th><th>When it rises</th></tr></thead>
+      <tbody id="caps"></tbody>
+    </table>
+  </div>
+  <p class="muted" style="font-size: 0.9rem;">More caps are added as the hack grows.</p>
+</main>
+
+<footer class="site-footer">Jay's Romhack · fan project built on hg-engine</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var J = window.JRH, chapter = J.currentChapter();
+    var rows = (window.JRH_LEVELCAPS || []).filter(function (c) { return !J.isBlind() || c.chapter <= chapter; });
+    document.getElementById('caps').innerHTML = rows.map(function (c) {
+      return '<tr><td class="cap">Lv ' + c.cap + '</td><td>' + c.chapter + '</td><td>' + J.esc(c.where) + '</td><td>' + J.esc(c.when) + '</td></tr>';
+    }).join('');
+  });
+</script>
+</body>
+</html>

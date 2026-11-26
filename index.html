@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-tool="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jay's Romhack</title>
+<meta name="description" content="A harder HeartGold romhack: patcher, guide and companion tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js"></script>
+<script src="data/changelog.js"></script>
+<script src="assets/patcher.js" defer></script>
+<style>
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; align-items: stretch; }
+  .hero-text h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 8px; }
+  .hero-text p { font-size: 1.08rem; color: var(--text-muted); margin: 0 0 14px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-actions .btn { padding: 11px 18px; font-size: 1rem; }
+  .patcher ol { margin: 0 0 12px; padding-left: 20px; color: var(--text-muted); }
+  .drop {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    border: 2px dashed var(--border-strong); border-radius: 14px; padding: 22px 12px; text-align: center;
+    cursor: pointer; color: var(--text-muted);
+  }
+  .drop .ti { font-size: 30px; color: var(--accent); }
+  .drop.is-over { border-color: var(--accent-2); background: var(--surface-2); }
+  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .patcher-status { min-height: 1.5em; margin-top: 10px; font-weight: 700; font-size: 0.92rem; }
+  .patcher-status[data-kind="ok"] { color: var(--ok); }
+  .patcher-status[data-kind="error"] { color: var(--accent-2); }
+  .patcher-status[data-kind="warn"] { color: var(--link); }
+  .whatsnew li { margin-bottom: 6px; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="page">
+  <section class="hero">
+    <div class="card hero-text">
+      <h1>A harder HeartGold</h1>
+      <p>Johto and Kanto with Pokémon from every generation, level caps, tougher trainers and new systems
+        like Puzzle Rooms and Apricorn Lures.</p>
+      <div class="facts">
+        <span class="badge">HeartGold base</span>
+        <span class="badge">Gen 1–9</span>
+        <span class="badge badge-red">Level caps</span>
+        <span class="badge badge-soft">No EVs</span>
+        <span class="badge badge-soft">Nuzlocke friendly</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-red" href="companion.html"><i class="ti ti-device-gamepad-2" aria-hidden="true"></i>Open the companion</a>
+        <a class="btn" href="start.html"><i class="ti ti-rocket" aria-hidden="true"></i>Getting started</a>
+      </div>
+      <p class="muted" style="font-size: 0.9rem; margin: 14px 0 0;">The companion is a compact layout for playing: put it next to melonDS
+        and every tool opens there, one at a time.</p>
+    </div>
+
+    <div class="card patcher" id="patcher">
+      <div class="card-title"><i class="ti ti-file-zip" aria-hidden="true"></i>Patcher <span class="badge badge-soft" data-patcher-version style="margin-left:auto"></span></div>
+      <ol>
+        <li>Pick your own <strong>US HeartGold</strong> ROM (.nds).</li>
+        <li>It's checked and patched right here in your browser. Nothing is uploaded.</li>
+        <li>The patched ROM downloads automatically.</li>
+      </ol>
+      <label class="drop" data-patcher-drop>
+        <i class="ti ti-upload" aria-hidden="true"></i>
+        <strong>Drop your ROM here</strong>
+        <span>or click to choose a file</span>
+        <input type="file" accept=".nds" data-patcher-input>
+      </label>
+      <div class="patcher-status" data-patcher-status role="status"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Tools and guide</h2><span class="muted" data-blind-only>Blind mode: spoiler tools are hidden</span></div>
+    <div class="tiles" id="tool-index"></div>
+  </section>
+
+  <section class="section">
+    <div class="card whatsnew">
+      <div class="card-title"><i class="ti ti-sparkles" aria-hidden="true"></i>What's new <span class="badge" id="whatsnew-version" style="margin-left:auto"></span></div>
+      <ul id="whatsnew-list" style="margin: 0; padding-left: 20px;"></ul>
+      <a href="changelog.html">Full changelog</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  Jay's Romhack is a fan project built on <a href="https://github.com/BluRosie/hg-engine">hg-engine</a>.
+  Pokémon and HeartGold belong to Nintendo, Game Freak and The Pokémon Company. No ROMs are hosted here.
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var J = window.JRH;
+    document.getElementById('tool-index').innerHTML =
+      J.visibleTools().map(function (t) { return J.tileHtml(t, false); }).join('');
+
+    var release = (window.JRH_RELEASES || [])[0];
+    var version = release ? release.version : '';
+    document.getElementById('whatsnew-version').textContent = version;
+    var entries = (window.JRH_CHANGELOG || []).filter(function (c) {
+      return c.version === version && !(c.spoiler && J.isBlind());
+    }).slice(0, 5);
+    document.getElementById('whatsnew-list').innerHTML = entries.map(function (c) {
+      return '<li><strong>' + J.esc(c.target) + ':</strong> ' + J.esc(c.text) + '</li>';
+    }).join('');
+
+    window.JRH_PATCHER.init(document.getElementById('patcher'));
+  });
+</script>
+</body>
+</html>
