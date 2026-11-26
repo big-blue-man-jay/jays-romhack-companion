@@ -12,7 +12,7 @@
 <script src="assets/site.js"></script>
 <script src="data/levelcaps.js"></script>
 <style>
-  .home-top { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .home-top { display: grid; grid-template-columns: 1fr; gap: 14px; }
   .big-tiles { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
   .big-tiles .tile { min-height: 120px; }
   .stat { font-size: 2rem; font-weight: 800; line-height: 1; }
@@ -33,15 +33,10 @@
       <p class="muted" style="margin: 12px 0 0; font-size: 0.9rem;">The run tracker is coming. It will fill this in from the
         boss fights you check off.</p>
     </div>
-    <div class="card">
-      <div class="card-title"><i class="ti ti-clock" aria-hidden="true"></i>Recently used</div>
-      <div class="tiles" id="recent-tiles"></div>
-      <p class="empty" id="recent-empty">Tools you open here show up in this spot and in the bar at the top.</p>
-    </div>
   </div>
 
   <section class="section">
-    <div class="section-head"><h2>All tools</h2><span class="muted">Opens one tool at a time; the Companion button brings you back.</span></div>
+    <div class="section-head"><h2>All tools</h2><span class="muted">Opens one tool at a time; the Companion button brings you back, your last 3 tools stay in the top bar.</span></div>
     <div class="tiles big-tiles" id="all-tiles"></div>
   </section>
 </main>
@@ -54,9 +49,6 @@
     var caps = (window.JRH_LEVELCAPS || []).filter(function (c) { return c.chapter <= chapter; });
     if (caps.length) document.getElementById('run-cap').textContent = 'Lv ' + caps[caps.length - 1].cap;
 
-    var recent = J.recentTools(null);
-    document.getElementById('recent-tiles').innerHTML = recent.map(function (id) { return J.tileHtml(J.toolById(id), true); }).join('');
-    document.getElementById('recent-empty').hidden = recent.length > 0;
     document.getElementById('all-tiles').innerHTML = J.visibleTools().map(function (t) { return J.tileHtml(t, true); }).join('');
   });
 </script>
