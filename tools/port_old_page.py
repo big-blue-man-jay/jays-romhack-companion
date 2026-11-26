@@ -10,6 +10,7 @@
 Usage: python3 tools/port_old_page.py PAGE.html [...]
 Run it again on pokemon/*.html after tools/generate_pokemon_pages.py.
 Safe to run twice (already ported pages are skipped).
+When assets change, bump ?v=N in every page (cache busting, GitHub Pages caches 10 min).
 """
 import re
 import sys
@@ -66,10 +67,10 @@ def port(path: Path) -> bool:
             '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">\n'
             '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">\n'
-            f'<link rel="stylesheet" href="{rel_root}assets/core.css">\n'
+            f'<link rel="stylesheet" href="{rel_root}assets/core.css?v=2">\n'
             '<style>:root{--surface2:var(--surface-2);--main:var(--accent);--highlight:var(--link);}</style>\n'
             + (AREA_BLIND_CSS + '\n' if tool == 'areas' and rel_root else '') +
-            f'<script src="{rel_root}assets/site.js"></script>\n')
+            f'<script src="{rel_root}assets/site.js?v=2"></script>\n')
     text = text.replace('<style>', head + '<style>', 1)
 
     attrs = f' data-tool="{tool}"' if tool else ''
